@@ -1,0 +1,8 @@
+# 1. All albums released after 2020
+Album.objects.filter(release_Year__gt=2020)
+
+# 2. All tracks for "The PostgreSQL Rescue", ordered by track number
+Track.objects.filter(album__title__iexact="The PostgreSQL Rescue").order_by("track_Number")
+
+# 3. All artists that have at least one album
+Artist.objects.filter(Albums__isnull=False).distinct()
