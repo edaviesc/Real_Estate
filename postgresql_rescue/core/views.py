@@ -47,4 +47,5 @@ def roadmap(request):
     )
 def greet(request, name):
     return HttpResponse(f"<h1>Hello, {name}!</h1><p>Welcome to PostgreSQL Rescue Records.</p>")
-# Create your views here.
+
+

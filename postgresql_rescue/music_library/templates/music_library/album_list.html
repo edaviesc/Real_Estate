@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block title %} Album - PostgreSQL Rescue {% endblock %}
+
+{% block content %}
+
+<h2>Albums ({{total}})</h2>
+<p>
+    <a href="{% url 'album_create' %}">+ Add new album</a>
+</p>
+
+<ul>
+    {% for album in albums %}
+        <li>
+            <a href="{% url 'album_detail' album.pk %}">{{album.title}} ({{album.artist.name}})</a>
+        </li>
+    {% empty %}
+        <li>No Albums yet</li>
+    {% endfor %}
+
+</ul>
+{% endblock %}
