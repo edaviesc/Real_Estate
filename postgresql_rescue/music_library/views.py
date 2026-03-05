@@ -1,8 +1,14 @@
+from turtledemo.sorting_animate import qsort
+
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Artist, Album, Track
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.urls import reverse_lazy,reverse
+from .forms import AlbumForm, ArtistForm
+from django.contrib import messages
 
-
-''' def album_list(request):
+''' 
+def album_list(request):
     # Displays list of all albums
 
     albums = Album.objects.select_related("artist").all().order_by("title")
@@ -14,7 +20,7 @@ from .models import Artist, Album, Track
 
     return render(request, "music_library/album_list.html", context)
 '''
-
+"""
 def album_list(request):
     # Read artist filter from query parameter
     artist_id = request.GET.get("artist_id")
@@ -37,14 +43,69 @@ def album_list(request):
 
     return render(request, "music_library/album_list.html", context)
 
+"""
+
+class AlbumCreateView(CreateView):
+    model = Album
+    form_class = AlbumForm
+    template_name = "music_library/album_form.html"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f'Album "{self.object.title}" created.')
+        return response
+
+    def get_success_url(self):
+        return reverse("album_detail", kwargs={"pk": self.object.pk})
+
+
+class AlbumUpdateView(UpdateView):
+    model = Album
+    form_class = AlbumForm
+    template_name = "music_library/album_form.html"
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f'Album "{self.object.title}" updated.')
+        return response
+
+    def get_success_url(self):
+        return reverse("album_detail", kwargs={"pk": self.object.pk})
+
+
+class AlbumListView(ListView):
+    model = Album
+
+    template_name = "music_library/album_list.html"
+    context_object_name = "albums"
+    ordering = ['title']
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context ['total'] =context['albums'].count()
+        return context
+
+    def get_queryset(self):
+        qs=super().get_queryset().select_related("artist")
+        artist_id = self.request.GET.get("artist_id")
+        if artist_id:
+            qs = qs.filter(artist_id=artist_id)
+        return qs
+
+"""
 def album_create(request):
+    artists = Artist.objects.all().order_by("name")
+
     if request.method == 'POST':
-        title = request.POST.get("title")
+        form = AlbumForm()
+
+        '''title = request.POST.get("title")
         artist_id = request.POST.get("artist_id")
         release_year = request.POST.get("release_Year") or None
         is_concept = request.POST.get("is_Concept_Album") == "on"
 
         artist = get_object_or_404(Artist, pk = artist_id)
+
         album = Album.objects.create(
             title = title,
             artist = artist,
@@ -54,9 +115,18 @@ def album_create(request):
 
         messages.success(request, f"Album '{album.title}' created.")
 
-        return redirect("album_detail", pk=album.pk)
+        return redirect("album_detail", pk=album.pk)'''
 
-    return render(request, "music_library/album_form.html", {"album" : None})
+        return render(request, "music_library/album_form.html", {
+            "form": form
+        })
+
+    return render(request, "music_library/album_form.html", {
+        "album": None,
+        "artists": artists
+    })
+
+"""
 
 def album_update(request, pk):
     """
@@ -91,7 +161,7 @@ def album_update(request, pk):
     }
     return render(request, "music_library/album_detail.html", context)
 '''
-
+'''
 def album_detail(request, pk):
     """
     Show one album and its tracks.
@@ -124,7 +194,26 @@ def album_detail(request, pk):
 
     return render(request, "music_library/album_detail.html", context)
 
+'''
 
+class AlbumDetailView(DetailView):
+    model = Album
+    template_name = "music_library/album_detail.html"
+    context_object_name = "album"
+
+    def get_queryset(self):
+        return (super()
+                .get_queryset()
+                .select_related("artist")
+                .prefetch_related("Tracks"))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        album = context["album"]
+        context["tracks"] = album.Tracks.all().order_by("track_Number")
+        return context
+
+'''
 def album_delete(request, pk):
     """
     Delete an album, with confirmation page.
@@ -140,7 +229,22 @@ def album_delete(request, pk):
     # GET – show confirmation
     return render(request, "music_library/album_confirm_delete.html", {"album": album})
 
+'''
 
+class AlbumDeleteView(DeleteView):
+    model = Album
+    context_object_name = "album"
+    template_name = "music_library/album_confirm_delete.html"
+    success_url = reverse_lazy("album_list")
+
+    def delete(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        title = self.object.title
+        response = super().delete(request, *args, **kwargs)
+        messages.success(request, f'Album "{title}" deleted.')
+        return response
+
+'''
 def artist_list(request):
     """
     Display all artists with links to their detail pages.
@@ -153,7 +257,17 @@ def artist_list(request):
 
     return render(request, "music_library/artist_list.html", context)
 
+'''
+class ArtistListView(ListView):
+    """
+    Display all artists ordered by name.
+    """
+    model = Artist
+    template_name = "music_library/artist_list.html"
+    context_object_name = "artists"
+    ordering = ["name"]
 
+'''   
 def artist_detail(request, pk):
     """
     Show artist details including genres and albums.
@@ -170,3 +284,38 @@ def artist_detail(request, pk):
     }
 
     return render(request, "music_library/artist_detail.html", context)
+'''
+
+class ArtistDetailView(DetailView):
+    """
+    Show artist details including genres and albums.
+    """
+    model = Artist
+    template_name = "music_library/artist_detail.html"
+    context_object_name = "artist"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        artist = self.object
+
+        context["genres"] = artist.genre.all()
+        context["albums"] = artist.Albums.all().order_by("title")
+
+        return context
+
+class ArtistCreateView(CreateView):
+    model = Artist
+    form_class = ArtistForm
+    template_name = "music_library/artist_form.html"
+
+    def get_success_url(self):
+        return reverse("artist_detail", kwargs={"pk": self.object.pk})
+
+
+class ArtistUpdateView(UpdateView):
+    model = Artist
+    form_class = ArtistForm
+    template_name = "music_library/artist_form.html"
+
+    def get_success_url(self):
+        return reverse("artist_detail", kwargs={"pk": self.object.pk})

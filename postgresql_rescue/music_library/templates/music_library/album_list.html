@@ -3,19 +3,41 @@
 
 {% block content %}
 
-<h2>Albums ({{total}})</h2>
+<h2>Albums ({{ total }})</h2>
+
 <p>
     <a href="{% url 'album_create' %}">+ Add new album</a>
 </p>
 
+<h3>Filter by Artist</h3>
+
+<form method="get">
+    <select name="artist_id">
+        <option value="">All Artists</option>
+
+        {% for artist in artists %}
+            <option value="{{ artist.id }}"
+            {% if artist.id|stringformat:"s" == artist_id %}selected{% endif %}>
+                {{ artist.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Filter</button>
+</form>
+
+<br>
+
 <ul>
     {% for album in albums %}
         <li>
-            <a href="{% url 'album_detail' album.pk %}">{{album.title}} ({{album.artist.name}})</a>
+            <a href="{% url 'album_detail' album.pk %}">
+                {{ album.title }} ({{ album.artist.name }})
+            </a>
         </li>
     {% empty %}
         <li>No Albums yet</li>
     {% endfor %}
-
 </ul>
+
 {% endblock %}

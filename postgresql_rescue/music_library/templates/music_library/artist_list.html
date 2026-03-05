@@ -6,6 +6,9 @@
 <body>
 
 <h1>Albums</h1>
+<a href="{% url 'artist_create' %}">+ Add New Artist</a> |
+<a href="{% url 'album_create' %}">+ Create New Album</a>
+<a href="{% url 'artist_list' %}">View Artists</a>
 
 <!-- Artist Filter -->
 <form method="get">

@@ -1,12 +1,35 @@
-<header>
-    <title>{% block title %} PostgreSQL Rescue {% endblock %}</title>
-</header>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}PostgreSQL Rescue{% endblock %}</title>
+</head>
+
 <body>
+
+<header>
     <h1>PostgreSQL Records</h1>
+
     <nav>
-        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'home' %}">Home</a> |
         <a href="{% url 'album_list' %}">Albums</a>
     </nav>
+</header>
 
-    {% block content %} {% endblock %}
+<hr>
+
+<!-- Django Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <p style="color: green;"><strong>{{ message }}</strong></p>
+    {% endfor %}
+{% endif %}
+
+<!-- Page Content -->
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
 </body>
+</html>

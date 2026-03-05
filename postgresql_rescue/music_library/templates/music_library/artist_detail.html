@@ -1,6 +1,10 @@
 <h1>{{ artist.name }}</h1>
 
 <p><strong>Country:</strong> {{ artist.country }}</p>
+<p>
+<a href="{% url 'artist_update' artist.pk %}">Edit Artist</a> |
+<a href="{% url 'artist_list' %}">Back to Artists</a>
+</p>
 
 <h2>Genres</h2>
 <ul>
