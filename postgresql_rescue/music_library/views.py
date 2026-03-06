@@ -1,7 +1,7 @@
 from turtledemo.sorting_animate import qsort
 
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Artist, Album, Track
+from .models import Artist, Album, Track, Genre
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy,reverse
 from .forms import AlbumForm, ArtistForm
@@ -75,22 +75,17 @@ class AlbumUpdateView(UpdateView):
 
 class AlbumListView(ListView):
     model = Album
-
     template_name = "music_library/album_list.html"
     context_object_name = "albums"
     ordering = ['title']
 
+    def get_queryset(self):
+        return super().get_queryset().select_related("artist")
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context ['total'] =context['albums'].count()
+        context['total'] = context['albums'].count()
         return context
-
-    def get_queryset(self):
-        qs=super().get_queryset().select_related("artist")
-        artist_id = self.request.GET.get("artist_id")
-        if artist_id:
-            qs = qs.filter(artist_id=artist_id)
-        return qs
 
 """
 def album_create(request):
@@ -259,14 +254,32 @@ def artist_list(request):
 
 '''
 class ArtistListView(ListView):
-    """
-    Display all artists ordered by name.
-    """
     model = Artist
     template_name = "music_library/artist_list.html"
     context_object_name = "artists"
-    ordering = ["name"]
+    ordering = ['name']
 
+    def get_queryset(self):
+        qs = super().get_queryset()
+
+        artist_id = self.request.GET.get("artist_id")
+
+        if artist_id:
+            qs = qs.filter(pk=artist_id)
+
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['total'] = context["artists"].count()
+
+        # Send all artists to template for dropdown filter
+        context['artist_filter'] = Artist.objects.all().order_by("name")
+
+        # Keep selected filter
+        context['selected_artist'] = self.request.GET.get("artist_id")
+
+        return context
 '''   
 def artist_detail(request, pk):
     """
@@ -307,6 +320,16 @@ class ArtistCreateView(CreateView):
     model = Artist
     form_class = ArtistForm
     template_name = "music_library/artist_form.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['genres'] = Genre.objects.all()
+        return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, f'Artist "{self.object.name}" created.')
+        return response
 
     def get_success_url(self):
         return reverse("artist_detail", kwargs={"pk": self.object.pk})

@@ -8,8 +8,14 @@ class GenreAdmin(admin.ModelAdmin):
 
 @admin.register(Artist)
 class ArtistAdmin(admin.ModelAdmin):
-    list_display = ('name', 'country', 'genre')
-    search_fields = ('name', 'genre', 'country')
+    list_display = ('name', 'country', 'display_genres')
+    search_fields = ('name', 'genres__name', 'country')
+    filter_horizontal = ("genres", )
+
+    def display_genres(self, obj):
+        return ", ".join([genre.name for genre in obj.genres.all()])
+
+    display_genres.short_description = "genres"
 
 
 @admin.register(Album)

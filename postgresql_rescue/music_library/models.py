@@ -3,13 +3,16 @@ from django.db import models
 class Genre(models.Model):
     name = models.CharField(max_length=100, unique=True)
 
+    class Meta:
+        ordering = ['name']
+
     def __str__(self):
         return self.name
 
 class Artist(models.Model):
     name = models.CharField(max_length=100)
     country = models.CharField(max_length=100, blank=True)
-    genre= models.CharField('Genre', blank=True)
+    genres= models.ManyToManyField(Genre, related_name='Artists')
 
     def __str__(self):
         return self.name
@@ -19,7 +22,7 @@ class Album(models.Model):
     title = models.CharField(max_length=100)
     release_Year = models.PositiveIntegerField(blank=True, null=True)
     is_Concept_Album = models.BooleanField(default=False)
-    genres = models.ManyToManyField(Genre, related_name='albums')
+    genres = models.ManyToManyField(Genre, related_name='Albums')
 
     def __str__(self):
         return f"{self.title} ({self.artist.name})"

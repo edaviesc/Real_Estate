@@ -1,35 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
     <title>{% block title %}PostgreSQL Rescue{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
 </head>
-
 <body>
+    {% include "core/_navbar.html" %}
 
-<header>
-    <h1>PostgreSQL Records</h1>
+    <main>
+        {% include "core/_messages.html" %}
+        {% block content %}{% endblock %}
+    </main>
 
-    <nav>
-        <a href="{% url 'home' %}">Home</a> |
-        <a href="{% url 'album_list' %}">Albums</a>
-    </nav>
-</header>
-
-<hr>
-
-<!-- Django Messages -->
-{% if messages %}
-    {% for message in messages %}
-        <p style="color: green;"><strong>{{ message }}</strong></p>
-    {% endfor %}
-{% endif %}
-
-<!-- Page Content -->
-<main>
-    {% block content %}
-    {% endblock %}
-</main>
-
+    <footer>
+        <hr>
+        <p>&copy; {% now "Y" %} PostgreSQL Rescue Records Platform.</p>
+    </footer>
 </body>
 </html>
