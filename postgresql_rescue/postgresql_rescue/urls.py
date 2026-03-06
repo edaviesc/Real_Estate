@@ -23,7 +23,7 @@ from music_library import views as ml_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', home,name='home'),
+    path('',ml_views.ArtistListView.as_view(),name='album_list'),
     path('about/',about, name='about'),
     path('album/', album_detail, name='album_detail'),
     path('albums/create/', ml_views.AlbumCreateView.as_view(), name='album_create'),

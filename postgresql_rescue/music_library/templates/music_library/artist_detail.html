@@ -1,32 +1,36 @@
-<h1>{{ artist.name }}</h1>
+{% extends "core/base.html" %}
 
-<p><strong>Country:</strong> {{ artist.country }}</p>
-<p>
-<a href="{% url 'artist_update' artist.pk %}">Edit Artist</a> |
-<a href="{% url 'artist_list' %}">Back to Artists</a>
-</p>
+{% block title %}{{ artist.name }} - Artist{% endblock %}
 
-<h2>Genres</h2>
-<ul>
-{% for genre in genres %}
-    <li>{{ genre.name }}</li>
-{% empty %}
-    <li>No genres listed.</li>
-{% endfor %}
-</ul>
+{% block content %}
+    <h1>{{ artist.name }}</h1>
 
+    {% if artist.bio %}
+        <p>{{ artist.bio }}</p>
+    {% endif %}
 
-<h2>Albums</h2>
-<ul>
-{% for album in albums %}
-    <li>
-        <a href="{% url 'album_detail' album.id %}">
-            {{ album.title }} ({{ album.release_Year }})
-        </a>
-    </li>
-{% empty %}
-    <li>No albums available.</li>
-{% endfor %}
-</ul>
-
-<a href="{% url 'artist_list' %}">Back to Artists</a>
+    <h2>Albums</h2>
+    {% if artist.albums.all %}
+        <ul class="album-list">
+            {% for album in artist.albums.all %}
+                <li>
+                    <div class="album-main">
+                        <div class="album-title">
+                            <a href="{% url 'album_detail' album.pk %}">
+                                {{ album.title }}
+                            </a>
+                        </div>
+                        <div class="album-meta">
+                            Released: {{ album.release_Year }}
+                        </div>
+                    </div>
+                    <span class="badge">
+                        {{ album.pk }}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>This artist has no albums yet.</p>
+    {% endif %}
+{% endblock %}

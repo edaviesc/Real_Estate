@@ -3,14 +3,21 @@
 {% block title %}{{ album.title }} - PostgreSQL Rescue{% endblock %}
 
 {% block content %}
-
 <h2>{{ album.title }}</h2>
 
-<p>Artist: {{ album.artist.name }}</p>
+<p>
+    Artist:
+    <a href="{% url 'artist_detail' album.artist.pk %}">{{ album.artist.name }}</a>
+</p>
 
-{% if album.release_Year %}
-<p>Year: {{ album.release_Year }}</p>
-{% endif %}
+<p>
+    Year:
+    {% if album.release_Year %}
+        {{ album.release_Year }}
+    {% else %}
+        <em>Unknown</em>
+    {% endif %}
+</p>
 
 <p>Concept album: {{ album.is_Concept_Album|yesno:"Yes,No" }}</p>
 
@@ -21,41 +28,17 @@
 </p>
 
 <h3>Tracks</h3>
-
 {% if tracks %}
-<ol>
+    <ol>
     {% for track in tracks %}
         <li>
-            {{ track.track_Number }}. {{ track.title }}
-            ({{ track.duration_Seconds }}s)
+            {{ track.track_Number }}.
+            {{ track.title }}
+            ({{ track.duration_Seconds|default:"N/A" }} s)
         </li>
     {% endfor %}
-</ol>
+    </ol>
 {% else %}
-<p>No tracks added yet.</p>
+    <p>No tracks added yet.</p>
 {% endif %}
-
-<h3>Add New Track</h3>
-
-<form method="post">
-    {% csrf_token %}
-
-    <p>
-        <label>Title:</label><br>
-        <input type="text" name="title" required>
-    </p>
-
-    <p>
-        <label>Track Number:</label><br>
-        <input type="number" name="track_Number" required>
-    </p>
-
-    <p>
-        <label>Duration (seconds):</label><br>
-        <input type="number" name="duration_Seconds" required>
-    </p>
-
-    <button type="submit">Add Track</button>
-</form>
-
 {% endblock %}

@@ -1,62 +1,54 @@
-{% extends 'core/base.html' %}
-{% block title %} Artist List {% endblock %}
+{% extends "core/base.html" %}
+
+{% block title %}Albums - PostgreSQL Rescue Records{% endblock %}
 
 {% block content %}
+    <h1>Albums ({{ albums|length }})</h1>
 
-<h2>Artist ({{total}}) </h2>
-<p>
-    <a href="{% url 'artist_create' %}">+ Add new artist</a>
-</p>
+    <div class="filter-bar">
+        <form method="get">
+            <label for="artist_id">Filter by artist ID:</label>
+            <input
+                type="number"
+                name="artist_id"
+                id="artist_id"
+                value="{{ request.GET.artist_id }}"
+                placeholder="e.g. 1"
+            >
+            <button type="submit">Filter</button>
+        </form>
+    </div>
 
-<form method="get">
-    <label for="artist">Filter by Artist:</label>
-    <select name="artist_id" id="artist">
-        <option value="">All Artists</option>
+<a href="{% url 'album_create' %}" class="action-link">
+        Add new album
+    </a>
 
-        {% for artist in artist_filter %}
-        <option value="{{ artist.id }}"
-        {% if artist.id|stringformat:"s" == selected_artist %}selected{% endif %}>
-            {{ artist.name }}
-        </option>
-        {% endfor %}
-    </select>
-
-    <button type="submit">Filter</button>
-</form>
-
-<table border="1" cellpadding="8">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Country</th>
-            <th>Genres</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for artist in artists %}
-            <tr>
-                <td>
-                    <a href="{% url 'artist_detail' artist.pk %}">
-                        {{artist.name}}
-                    </a>
-                </td>
-                <td>{{ artist.country }}</td>
-                <td>
-                    {% for genre in artist.genres.all %}
-                        {{ genre.name }}{% if not forloop.last %}, {% endif %}
-                    {% empty %}
-                        None
-                    {% endfor %}
-                </td>
-            </tr>
-        {% empty %}
-            <tr>
-                <td colspan="3">No artists yet</td>
-            </tr>
-
-        {% endfor %}
-     </tbody>
-
-</table>
-
+    {% if albums %}
+        <ul class="album-list">
+            {% for album in albums %}
+                <li>
+                    <div class="album-main">
+                        <div class="album-title">
+                            <a href="{% url 'album_detail' album.pk %}">
+                                {{ album.title }}
+                            </a>
+                        </div>
+                        <div class="album-meta">
+                            by {{ album.artist.name }}
+                            &nbsp;•&nbsp;
+                            Released: {{ album.release_year }}
+                            {% if album.genre %}
+                                &nbsp;•&nbsp; Genre: {{ album.genre }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="badge">
+                        ID: {{ album.pk }}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No albums found.</p>
+    {% endif %}
 {% endblock %}
