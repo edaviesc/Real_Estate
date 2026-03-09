@@ -1,54 +1,53 @@
 {% extends "core/base.html" %}
 
-{% block title %}Albums - PostgreSQL Rescue Records{% endblock %}
+{% block title %}Artists - PostgreSQL Rescue Records{% endblock %}
 
 {% block content %}
-    <h1>Albums ({{ albums|length }})</h1>
+    <h1>Artists ({{ artists|length }})</h1>
 
     <div class="filter-bar">
         <form method="get">
-            <label for="artist_id">Filter by artist ID:</label>
+            <label for="q">Search by name:</label>
             <input
-                type="number"
-                name="artist_id"
-                id="artist_id"
-                value="{{ request.GET.artist_id }}"
-                placeholder="e.g. 1"
+                type="search"
+                name="q"
+                id="q"
+                value="{{ request.GET.q }}"
+                placeholder="Type artist name"
             >
-            <button type="submit">Filter</button>
+            <button type="submit">Search</button>
         </form>
     </div>
 
-<a href="{% url 'album_create' %}" class="action-link">
-        Add new album
+    <a href="{% url 'artist_create' %}" class="action-link">
+        Add new artist
     </a>
 
-    {% if albums %}
+    {% if artists %}
         <ul class="album-list">
-            {% for album in albums %}
+            {% for artist in artists %}
                 <li>
                     <div class="album-main">
                         <div class="album-title">
-                            <a href="{% url 'album_detail' album.pk %}">
-                                {{ album.title }}
+                            <a href="{% url 'artist_detail' artist.pk %}">
+                                {{ artist.name }}
                             </a>
                         </div>
                         <div class="album-meta">
-                            by {{ album.artist.name }}
-                            &nbsp;•&nbsp;
-                            Released: {{ album.release_year }}
-                            {% if album.genre %}
-                                &nbsp;•&nbsp; Genre: {{ album.genre }}
+                            {% if artist.genre %}
+                                Genre: {{ artist.genre }}
+                                &nbsp;•&nbsp;
                             {% endif %}
+                            Albums: {{ artist.albums.count }}
                         </div>
                     </div>
                     <span class="badge">
-                        ID: {{ album.pk }}
+                        ID: {{ artist.pk }}
                     </span>
                 </li>
             {% endfor %}
         </ul>
     {% else %}
-        <p>No albums found.</p>
+        <p>No artists found.</p>
     {% endif %}
 {% endblock %}

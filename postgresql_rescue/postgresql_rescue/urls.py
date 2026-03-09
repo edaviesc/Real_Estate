@@ -35,7 +35,8 @@ urlpatterns = [
     path("artists/create/", ml_views.ArtistCreateView.as_view(), name="artist_create"),
     path("artists/<int:pk>/edit/", ml_views.ArtistUpdateView.as_view(), name="artist_update"),
     path('albums/', ml_views.AlbumListView.as_view(), name='album_list'),
-    path('contact/', contact, name='contact'),
+    path("contact/", ml_views.contact, name="contact"),
+    path("contact/thanks/", ml_views.contact_thanks, name="contact_thanks"),
     path('roadmap/', roadmap, name='roadmap'),
     path('greet/<str:name>/', greet, name='greet'),
 ]

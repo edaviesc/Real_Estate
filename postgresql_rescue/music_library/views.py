@@ -4,8 +4,9 @@ from django.shortcuts import render, get_object_or_404, redirect
 from .models import Artist, Album, Track, Genre
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy,reverse
-from .forms import AlbumForm, ArtistForm
+from .forms import AlbumForm, ArtistForm,ContactForm
 from django.contrib import messages
+from django.http import HttpResponse
 
 ''' 
 def album_list(request):
@@ -311,7 +312,7 @@ class ArtistDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         artist = self.object
 
-        context["genres"] = artist.genre.all()
+        context["genres"] = artist.genres.all()
         context["albums"] = artist.Albums.all().order_by("title")
 
         return context
@@ -342,3 +343,21 @@ class ArtistUpdateView(UpdateView):
 
     def get_success_url(self):
         return reverse("artist_detail", kwargs={"pk": self.object.pk})
+
+
+def contact(request):
+    if request.method == "POST":
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            # In real life, send email here
+            subject = form.cleaned_data["subject"]
+            email = form.cleaned_data["email"]
+            print("Pretend sending email:", subject, email)
+            return redirect("contact_thanks")
+    else:
+        form = ContactForm()
+
+    return render(request, "music_library/contact_form.html", {"form": form})
+
+def contact_thanks(request):
+    return HttpResponse("Thanks for contacting PostgreSQL Rescue Records!")

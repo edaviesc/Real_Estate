@@ -5,9 +5,20 @@
 {% block content %}
     <h1>{{ artist.name }}</h1>
 
-    {% if artist.bio %}
-        <p>{{ artist.bio }}</p>
-    {% endif %}
+<h2>Country </h2>
+<h4>{{ artist.country }}</h4>
+<h2>Genres</h2>
+
+{% for genre in genres %}
+    <h5>{{ genre.name }}</h5>
+{% empty %}
+    <h5>No genres</h5>
+{% endfor %}
+
+{% if artist.bio %}
+    <p>{{ artist.bio }}</p>
+{% endif %}
+
 
     <h2>Albums</h2>
     {% if artist.albums.all %}

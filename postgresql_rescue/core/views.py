@@ -1,6 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from datetime import datetime
+from django.contrib import messages
+
+
+
 def home(request):
     """
     Home page for PostgreSQL Rescue Records.
@@ -49,3 +53,28 @@ def greet(request, name):
     return HttpResponse(f"<h1>Hello, {name}!</h1><p>Welcome to PostgreSQL Rescue Records.</p>")
 
 
+def album_create(request):
+    if request.method == "POST":
+        form = AlbumForm(request.POST)
+        if form.is_valid():
+            album = form.save()
+            messages.success(request, f"Album “{album.title}” created!")
+            return redirect("album_detail", pk=album.pk)
+    else:
+        form = AlbumForm(initial={"release_year": 2026})
+
+    return render(request, "core/album_form.html", {"form": form})
+
+def album_update(request, pk):
+    album = get_object_or_404(Album, pk=pk)
+
+    if request.method == "POST":
+        form = AlbumForm(request.POST, instance=album)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Album updated.")
+            return redirect("album_detail", pk=album.pk)
+    else:
+        form = AlbumForm(instance=album)
+
+    return render(request, "core/album_form.html", {"form": form})
