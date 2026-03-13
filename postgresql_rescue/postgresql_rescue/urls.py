@@ -15,14 +15,19 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-
+from django.urls import path, include
 from core.views import home,about,album_detail,contact,roadmap,greet
 from music_library import views as ml_views
+from food_orders import views as food_views
+from core import views as core_views
 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("accounts/", include("django.contrib.auth.urls")),
+    path("accounts/signup/", core_views.signup, name="signup"),
+    path("accounts/profile/", core_views.profile, name="profile"),
+
     path('',ml_views.ArtistListView.as_view(),name='album_list'),
     path('about/',about, name='about'),
     path('album/', album_detail, name='album_detail'),
@@ -35,8 +40,16 @@ urlpatterns = [
     path("artists/create/", ml_views.ArtistCreateView.as_view(), name="artist_create"),
     path("artists/<int:pk>/edit/", ml_views.ArtistUpdateView.as_view(), name="artist_update"),
     path('albums/', ml_views.AlbumListView.as_view(), name='album_list'),
-    path("contact/", ml_views.contact, name="contact"),
+    path("contact/", ml_views.contact, name="contact_form"),
     path("contact/thanks/", ml_views.contact_thanks, name="contact_thanks"),
     path('roadmap/', roadmap, name='roadmap'),
     path('greet/<str:name>/', greet, name='greet'),
+
+    path("food/",food_views.menu_home,name="food_home"),
+    path("food/orders/new/", food_views.order_create, name="order_create"),
+    path("food/orders/", food_views.order_list, name="order_list"),
+    path("food/orders/<int:pk>/", food_views.order_detail, name="order_detail"),
+    path("food/categories/new/", food_views.category_create, name="category_create"),
+    path("food/items/new/", food_views.menuitem_create, name="menuitem_create"),
+
 ]
